@@ -7,7 +7,6 @@
 <style>
   body { font-family: system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; background: #f5f5f5; }
   .card { background: white; padding: 2rem; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); text-align: center; max-width: 420px; width: 90%; }
-  img { max-width: 100%; border-radius: 12px; margin-bottom: 1rem; }
   .terms { font-size: 0.85rem; color: #555; margin-bottom: 1.5rem; line-height: 1.4; text-align: left; }
   .hidden { display: none; }
   input { padding: 0.6rem; font-size: 1rem; width: 100%; margin-bottom: 1rem; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; }
@@ -19,10 +18,9 @@
 <body>
 
 <div class="card">
-  <img id="mainImg" src="https://via.placeholder.com/400x300?text=Your+Image+Here" alt="Content">
   <div id="consent" class="terms">
     <strong>Terms &amp; Cookies</strong><br>
-    By entering this page, you agree that we log your handle, the time you visited, and where you came from (for example, Instagram). This data is visible only to the link owner.
+    By entering this page, you agree that we log your handle, the time you visited, and where you came from. This data is visible only to the link owner.
   </div>
   <button id="acceptBtn">I Accept</button>
 </div>
@@ -35,7 +33,7 @@
 </div>
 
 <script>
-const BACKEND_URL = "https://project-stalker-catcher-1.onrender.com";  // <-- CHANGE THIS after Render deploy
+const BACKEND_URL = "https://project-stalker-catcher-1.onrender.com";
 
 document.getElementById("acceptBtn").onclick = () => {
   document.getElementById("consent").style.display = "none";
@@ -55,7 +53,6 @@ document.getElementById("submitBtn").onclick = async () => {
     if (res.ok) {
       document.getElementById("status").textContent = "Logged. You can close this page.";
       document.getElementById("submitBtn").disabled = true;
-      document.getElementById("mainImg").style.display = "none";
       document.querySelector("#formCard h2").textContent = "Thanks.";
       document.getElementById("handleInput").style.display = "none";
     }
