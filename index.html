@@ -1,96 +1,80 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Link</title>
-<style>
-  body { font-family: system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; background: #f5f5f5; }
-  .card { background: white; padding: 2rem; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); text-align: center; max-width: 420px; width: 90%; }
-  .terms-box { cursor: pointer; text-align: left; margin-bottom: 1rem; user-select: none; }
-  .terms-header { font-weight: 700; font-size: 1rem; color: #000; display: flex; justify-content: space-between; align-items: center; }
-  .arrow { font-size: 1.2rem; transition: transform 0.2s; }
-  .arrow.open { transform: rotate(90deg); }
-  .terms-content { font-size: 0.8rem; color: #555; line-height: 1.5; max-height: 0; overflow: hidden; transition: max-height 0.3s ease; margin-top: 0.5rem; text-align: left; }
-  .terms-content.open { max-height: 600px; margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid #eee; }
-  .hidden { display: none; }
-  input { padding: 0.6rem; font-size: 1rem; width: 100%; margin-bottom: 0.75rem; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; }
-  button { padding: 0.7rem 1.5rem; font-size: 1rem; background: #000; color: white; border: none; border-radius: 8px; cursor: pointer; width: 100%; margin-top: 0.5rem; }
-  button:hover { background: #333; }
-  #status { margin-top: 1rem; font-weight: 600; min-height: 1.2rem; }
-  img { max-width: 100%; border-radius: 12px; margin-bottom: 1rem; }
-</style>
-</head>
-<body>
+import os, datetime
+from fastapi import FastAPI, Request, HTTPException
+from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
+import psycopg
+from psycopg.rows import dict_row
 
-<div class="card">
-  <div class="terms-box" id="termsToggle">
-    <div class="terms-header">
-      <span>TERMS &amp; CONDITIONS</span>
-      <span class="arrow" id="termsArrow">▼</span>
-    </div>
-    <div class="terms-content" id="termsContent">
-      BY ENTERING THIS PAGE, THE VISITOR HEREBY IRREVOCABLY ACKNOWLEDGES, CONSENTS TO, AND AGREES TO BE BOUND BY THE FOLLOWING: THE OWNER SHALL AUTOMATICALLY COLLECT, RECORD, PROCESS, ANALYZE, AND STORE CERTAIN PERSONALLY IDENTIFIABLE INFORMATION AND TECHNICAL METADATA CONCERNING THE VISITOR, INCLUDING BUT NOT LIMITED TO THE VISITOR'S INSTAGRAM USERNAME OR HANDLE, LEGAL NAME OR DISPLAY NAME AS PROVIDED THROUGH THE INPUT FIELDS ON THIS PAGE, THE PRECISE DATE AND TIME OF ACCESS, THE REFERRING URL OR PLATFORM FROM WHICH THE VISITOR ORIGINATED, DEVICE INFORMATION, BROWSER TYPE AND VERSION, OPERATING SYSTEM, SCREEN RESOLUTION, IP ADDRESS, GEOLOCATION DATA, INTERNET SERVICE PROVIDER, AND ANY OTHER TECHNICAL INFORMATION THAT MAY BE TRANSMITTED BY THE VISITOR'S BROWSER OR DEVICE. SUCH DATA COLLECTION SHALL OCCUR AUTOMATICALLY UPON PAGE LOAD AND SHALL BE FURTHER SUPPLEMENTED BY ANY INFORMATION VOLUNTARILY SUBMITTED BY THE VISITOR THROUGH THE INTERACTIVE INPUT ELEMENTS PROVIDED ON THIS WEBPAGE. THE VISITOR HEREBY IRREVOCABLY CONSENTS TO THE MONITORING, TRACKING, AND RECORDING OF THE VISITOR'S INTERACTION WITH THIS WEBPAGE, INCLUDING BUT NOT LIMITED TO THE TIME OF ENTRY, DURATION OF VISIT, LINKS CLICKED, INPUTS ENTERED, AND BUTTONS ACTIVATED. THE OWNER SHALL HAVE THE PERPETUAL, NON-EXCLUSIVE, ROYALTY-FREE, WORLDWIDE, TRANSFERABLE, AND SUBLICENSABLE RIGHT TO USE, STORE, ANALYZE, REPRODUCE, DISTRIBUTE, AND OTHERWISE EXPLOIT ANY AND ALL INFORMATION COLLECTED FROM OR CONCERNING THE VISITOR FOR ANY PURPOSE DETERMINED SOLELY BY THE OWNER. BY CLICKING THE "I ACCEPT" BUTTON AND SUBMITTING ANY INFORMATION THROUGH THIS WEBPAGE, THE VISITOR EXPRESSLY WAIVES ANY AND ALL EXPECTATIONS OF PRIVACY WITH RESPECT TO THE INFORMATION PROVIDED.
-    </div>
-  </div>
+app = FastAPI()
 
-  <div id="formCard">
-    <input type="text" id="igInput" placeholder="Instagram handle">
-    <input type="text" id="nameInput" placeholder="Your name">
-    <button id="acceptBtn">I Accept</button>
-    <div id="status"></div>
-  </div>
-</div>
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "Nq_udC9Y4jNgLJc")
 
-<div id="imageCard" class="card hidden">
-  <img id="mainImg" src="https://i.ibb.co/0RPzXQ63/Screenshot-2026-11-19-215503.png" alt="Your image">
-</div>
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
-<script>
-const BACKEND_URL = "https://project-stalker-catcher-1.onrender.com";
+def get_conn():
+    database_url = os.getenv("DATABASE_URL")
+    if not database_url:
+        return None
+    return psycopg.connect(database_url, row_factory=dict_row)
 
-document.getElementById("termsToggle").onclick = () => {
-  const content = document.getElementById("termsContent");
-  const arrow = document.getElementById("termsArrow");
-  const isOpen = content.classList.toggle("open");
-  arrow.classList.toggle("open", isOpen);
-  arrow.textContent = isOpen ? "▲" : "▼";
-};
+@app.on_event("startup")
+def startup():
+    conn = get_conn()
+    if conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS visits (
+                    id SERIAL PRIMARY KEY,
+                    handle TEXT,
+                    name TEXT,
+                    visited_at TIMESTAMP DEFAULT NOW(),
+                    referrer TEXT
+                )
+            """)
+        conn.commit()
+        conn.close()
 
-document.getElementById("acceptBtn").onclick = async () => {
-  const ig = document.getElementById("igInput").value.trim();
-  const name = document.getElementById("nameInput").value.trim();
-  
-  if (!ig && !name) {
-    document.getElementById("status").textContent = "Please enter your Instagram handle or name.";
-    document.getElementById("status").style.color = "red";
-    return;
-  }
+@app.post("/api/log")
+async def log_visit(request: Request):
+    data = await request.json()
+    handle = data.get("handle", "unknown")
+    name = data.get("name", "")
+    referrer = data.get("referrer", "direct")
+    conn = get_conn()
+    if conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "INSERT INTO visits (handle, name, referrer) VALUES (%s, %s, %s)",
+                (handle, name, referrer)
+            )
+        conn.commit()
+        conn.close()
+    return JSONResponse({"ok": True})
 
-  const referrer = document.referrer || "direct";
-  const handle = ig || name;
-  
-  try {
-    const res = await fetch(BACKEND_URL + "/api/log", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({handle, referrer, name})
-    });
+@app.get("/admin")
+async def admin(password: str):
+    if password != ADMIN_PASSWORD:
+        raise HTTPException(status_code=403, detail="wrong password")
+    conn = get_conn()
+    rows = []
+    if conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT handle, name, visited_at, referrer FROM visits ORDER BY visited_at DESC")
+            rows = cur.fetchall()
+        conn.close()
+    html = "<h1>Visitor Log</h1><p><a href='/api/log?clear=1'>Clear all</a></p><br>"
+    html += "<table border=1 cellpadding=6><tr><th>Handle</th><th>Name</th><th>Time (UTC)</th><th>From</th></tr>"
+    for r in rows:
+        html += f"<tr><td>{r['handle']}</td><td>{r['name']}</td><td>{r['visited_at']}</td><td>{r['referrer']}</td></tr>"
+    html += "</table>"
+    return HTMLResponse(html)
+
+@app.get("/")
+def root():
+    return {"status": "ok"}
     
-    if (res.ok) {
-      document.getElementById("formCard").style.display = "none";
-      document.getElementById("termsToggle").style.display = "none";
-      document.getElementById("imageCard").classList.remove("hidden");
-    } else {
-      document.getElementById("status").textContent = "Server error. Try again.";
-      document.getElementById("status").style.color = "red";
-    }
-  } catch (e) {
-    document.getElementById("status").textContent = "Could not connect. Try again.";
-    document.getElementById("status").style.color = "red";
-  }
-};
-</script>
-
-</body>
-</html>
