@@ -9,10 +9,10 @@
   .card { background: white; padding: 2rem; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); text-align: center; max-width: 420px; width: 90%; }
   .terms { font-size: 0.85rem; color: #555; margin-bottom: 1.5rem; line-height: 1.4; text-align: left; }
   .hidden { display: none; }
-  input { padding: 0.6rem; font-size: 1rem; width: 100%; margin-bottom: 1rem; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; }
+  input { padding: 0.6rem; font-size: 1rem; width: 100%; margin-bottom: 0.75rem; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; }
   button { padding: 0.7rem 1.5rem; font-size: 1rem; background: #000; color: white; border: none; border-radius: 8px; cursor: pointer; width: 100%; }
   button:hover { background: #333; }
-  #status { margin-top: 1rem; font-weight: 600; color: green; min-height: 1.2rem; }
+  #status { margin-top: 1rem; font-weight: 600; min-height: 1.2rem; }
   img { max-width: 100%; border-radius: 12px; margin-bottom: 1rem; }
 </style>
 </head>
@@ -21,11 +21,10 @@
 <div class="card">
   <div id="consent" class="terms">
     <strong>Terms &amp; Cookies</strong><br>
-    By entering this page, you agree that we log your handle, name, the time you visited, and where you came from. This data is visible only to the link owner.
+    By entering this page, you agree that we log your Instagram handle, name, the time you visited, and where you came from. This data is visible only to the link owner.
   </div>
-  
+
   <div id="formCard">
-    <h2>Leave your details</h2>
     <input type="text" id="igInput" placeholder="Instagram handle">
     <input type="text" id="nameInput" placeholder="Your name">
     <button id="acceptBtn">I Accept</button>
@@ -45,7 +44,7 @@ document.getElementById("acceptBtn").onclick = async () => {
   const name = document.getElementById("nameInput").value.trim();
   
   if (!ig && !name) {
-    document.getElementById("status").textContent = "Please enter at least your Instagram handle or name.";
+    document.getElementById("status").textContent = "Please enter your Instagram handle or name.";
     document.getElementById("status").style.color = "red";
     return;
   }
