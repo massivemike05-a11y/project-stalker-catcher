@@ -19,12 +19,15 @@
 <body>
 
 <div class="card">
-  <img id="mainImg" src="https://via.placeholder.com/400x300?text=Your+Image+Here" alt="Content">
   <div id="consent" class="terms">
     <strong>Terms &amp; Cookies</strong><br>
     By entering this page, you agree that we log your handle, the time you visited, and where you came from (for example, Instagram). This data is visible only to the link owner.
   </div>
   <button id="acceptBtn">I Accept</button>
+</div>
+
+<div id="imageCard" class="card hidden">
+  <img id="mainImg" src="https://i.ibb.co/0RPzXQ63/Screenshot-2026-11-19-215503.png" alt="Your image">
 </div>
 
 <div id="formCard" class="card hidden">
@@ -40,7 +43,7 @@ const BACKEND_URL = "https://project-stalker-catcher-1.onrender.com";
 document.getElementById("acceptBtn").onclick = () => {
   document.getElementById("consent").style.display = "none";
   document.getElementById("acceptBtn").style.display = "none";
-  document.getElementById("formCard").classList.remove("hidden");
+  document.getElementById("imageCard").classList.remove("hidden");
 };
 
 document.getElementById("submitBtn").onclick = async () => {
