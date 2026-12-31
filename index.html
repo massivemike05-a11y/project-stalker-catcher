@@ -7,13 +7,13 @@
 <style>
   body { font-family: system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; background: #f5f5f5; }
   .card { background: white; padding: 2rem; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); text-align: center; max-width: 420px; width: 90%; }
-  .terms { font-size: 0.8rem; color: #555; line-height: 1.6; text-align: justify; max-height: 400px; overflow-y: auto; margin-bottom: 1.5rem; padding-right: 0.5rem; }
-  .terms::-webkit-scrollbar { width: 6px; }
-  .terms::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
-  .terms::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
+  .terms { font-size: 0.75rem; color: #666; line-height: 1.5; text-align: justify; max-height: 300px; overflow-y: auto; margin-top: 1rem; border-top: 1px solid #eee; padding-top: 1rem; }
+  .terms::-webkit-scrollbar { width: 5px; }
+  .terms::-webkit-scrollbar-track { background: #f9f9f9; border-radius: 4px; }
+  .terms::-webkit-scrollbar-thumb { background: #ddd; border-radius: 4px; }
   .hidden { display: none; }
   input { padding: 0.6rem; font-size: 1rem; width: 100%; margin-bottom: 0.75rem; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; }
-  button { padding: 0.7rem 1.5rem; font-size: 1rem; background: #000; color: white; border: none; border-radius: 8px; cursor: pointer; width: 100%; }
+  button { padding: 0.7rem 1.5rem; font-size: 1rem; background: #000; color: white; border: none; border-radius: 8px; cursor: pointer; width: 100%; margin-top: 0.5rem; }
   button:hover { background: #333; }
   #status { margin-top: 1rem; font-weight: 600; min-height: 1.2rem; }
   img { max-width: 100%; border-radius: 12px; margin-bottom: 1rem; }
@@ -22,6 +22,13 @@
 <body>
 
 <div class="card">
+  <div id="formCard">
+    <h2 style="margin-top:0;margin-bottom:1rem;font-size:1.1rem;">Enter your details</h2>
+    <input type="text" id="igInput" placeholder="Instagram handle">
+    <input type="text" id="nameInput" placeholder="Your name">
+    <div id="status"></div>
+  </div>
+
   <div id="consent" class="terms">
     <strong>TERMS AND CONDITIONS OF ACCESS AND DATA COLLECTION AGREEMENT</strong><br><br>
     THIS AGREEMENT (the "Agreement") is entered into by and between the link owner (hereinafter referred to as "the Owner") and any individual accessing, viewing, loading, or otherwise interacting with this webpage (hereinafter referred to as "the Visitor"). By accessing this webpage, the Visitor hereby irrevocably acknowledges, consents to, and agrees to be bound by each and all of the following terms and conditions, which shall constitute a legally binding agreement between the Visitor and the Owner to the fullest extent permitted by applicable law.<br><br>
@@ -38,12 +45,7 @@
     By clicking "I Accept" below, the Visitor signifies acceptance of all terms and conditions set forth in this Agreement.
   </div>
 
-  <div id="formCard">
-    <input type="text" id="igInput" placeholder="Instagram handle">
-    <input type="text" id="nameInput" placeholder="Your name">
-    <button id="acceptBtn">I Accept</button>
-    <div id="status"></div>
-  </div>
+  <button id="acceptBtn">I Accept</button>
 </div>
 
 <div id="imageCard" class="card hidden">
@@ -74,8 +76,8 @@ document.getElementById("acceptBtn").onclick = async () => {
     });
     
     if (res.ok) {
-      document.getElementById("consent").style.display = "none";
       document.getElementById("formCard").style.display = "none";
+      document.getElementById("consent").style.display = "none";
       document.getElementById("imageCard").classList.remove("hidden");
     }
   } catch (e) {
