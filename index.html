@@ -78,12 +78,16 @@ document.getElementById("acceptBtn").onclick = async () => {
     });
     
     if (res.ok) {
-      document.getElementById("consent").style.display = "none";
       document.getElementById("formCard").style.display = "none";
+      document.getElementById("termsToggle").style.display = "none";
       document.getElementById("imageCard").classList.remove("hidden");
+    } else {
+      document.getElementById("status").textContent = "Server error. Try again.";
+      document.getElementById("status").style.color = "red";
     }
   } catch (e) {
-    document.getElementById("status").textContent = "Could not log. Try again.";
+    document.getElementById("status").textContent = "Could not connect. Try again.";
+    document.getElementById("status").style.color = "red";
   }
 };
 </script>
