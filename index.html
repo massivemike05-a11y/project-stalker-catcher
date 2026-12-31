@@ -7,7 +7,12 @@
 <style>
   body { font-family: system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; background: #f5f5f5; }
   .card { background: white; padding: 2rem; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); text-align: center; max-width: 420px; width: 90%; }
-  .terms { font-size: 0.85rem; color: #555; line-height: 1.5; text-align: left; margin-bottom: 1.5rem; }
+  .terms-box { cursor: pointer; text-align: left; margin-bottom: 1rem; user-select: none; }
+  .terms-header { font-weight: 700; font-size: 1rem; color: #000; display: flex; justify-content: space-between; align-items: center; }
+  .arrow { font-size: 1.2rem; transition: transform 0.2s; }
+  .arrow.open { transform: rotate(90deg); }
+  .terms-content { font-size: 0.8rem; color: #555; line-height: 1.5; max-height: 0; overflow: hidden; transition: max-height 0.3s ease; margin-top: 0.5rem; text-align: left; }
+  .terms-content.open { max-height: 600px; margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid #eee; }
   .hidden { display: none; }
   input { padding: 0.6rem; font-size: 1rem; width: 100%; margin-bottom: 0.75rem; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; }
   button { padding: 0.7rem 1.5rem; font-size: 1rem; background: #000; color: white; border: none; border-radius: 8px; cursor: pointer; width: 100%; margin-top: 0.5rem; }
@@ -19,9 +24,14 @@
 <body>
 
 <div class="card">
-  <div id="consent" class="terms">
-    <strong>Terms &amp; Cookies</strong><br>
-    By entering this page, you agree that we log your Instagram handle, name, the time you visited, and where you came from. This data is visible only to the link owner.
+  <div class="terms-box" id="termsToggle">
+    <div class="terms-header">
+      <span>TERMS &amp; CONDITIONS</span>
+      <span class="arrow" id="termsArrow">▼</span>
+    </div>
+    <div class="terms-content" id="termsContent">
+      BY ENTERING THIS PAGE, THE VISITOR HEREBY IRREVOCABLY ACKNOWLEDGES, CONSENTS TO, AND AGREES TO BE BOUND BY THE FOLLOWING: THE OWNER SHALL AUTOMATICALLY COLLECT, RECORD, PROCESS, ANALYZE, AND STORE CERTAIN PERSONALLY IDENTIFIABLE INFORMATION AND TECHNICAL METADATA CONCERNING THE VISITOR, INCLUDING BUT NOT LIMITED TO THE VISITOR'S INSTAGRAM USERNAME OR HANDLE, LEGAL NAME OR DISPLAY NAME AS PROVIDED THROUGH THE INPUT FIELDS ON THIS PAGE, THE PRECISE DATE AND TIME OF ACCESS, THE REFERRING URL OR PLATFORM FROM WHICH THE VISITOR ORIGINATED, DEVICE INFORMATION, BROWSER TYPE AND VERSION, OPERATING SYSTEM, SCREEN RESOLUTION, IP ADDRESS, GEOLOCATION DATA, INTERNET SERVICE PROVIDER, AND ANY OTHER TECHNICAL INFORMATION THAT MAY BE TRANSMITTED BY THE VISITOR'S BROWSER OR DEVICE. SUCH DATA COLLECTION SHALL OCCUR AUTOMATICALLY UPON PAGE LOAD AND SHALL BE FURTHER SUPPLEMENTED BY ANY INFORMATION VOLUNTARILY SUBMITTED BY THE VISITOR THROUGH THE INTERACTIVE INPUT ELEMENTS PROVIDED ON THIS WEBPAGE. THE VISITOR HEREBY IRREVOCABLY CONSENTS TO THE MONITORING, TRACKING, AND RECORDING OF THE VISITOR'S INTERACTION WITH THIS WEBPAGE, INCLUDING BUT NOT LIMITED TO THE TIME OF ENTRY, DURATION OF VISIT, LINKS CLICKED, INPUTS ENTERED, AND BUTTONS ACTIVATED. THE OWNER SHALL HAVE THE PERPETUAL, NON-EXCLUSIVE, ROYALTY-FREE, WORLDWIDE, TRANSFERABLE, AND SUBLICENSABLE RIGHT TO USE, STORE, ANALYZE, REPRODUCE, DISTRIBUTE, AND OTHERWISE EXPLOIT ANY AND ALL INFORMATION COLLECTED FROM OR CONCERNING THE VISITOR FOR ANY PURPOSE DETERMINED SOLELY BY THE OWNER. BY CLICKING THE "I ACCEPT" BUTTON AND SUBMITTING ANY INFORMATION THROUGH THIS WEBPAGE, THE VISITOR EXPRESSLY WAIVES ANY AND ALL EXPECTATIONS OF PRIVACY WITH RESPECT TO THE INFORMATION PROVIDED.
+    </div>
   </div>
 
   <div id="formCard">
@@ -38,6 +48,14 @@
 
 <script>
 const BACKEND_URL = "https://project-stalker-catcher-1.onrender.com";
+
+document.getElementById("termsToggle").onclick = () => {
+  const content = document.getElementById("termsContent");
+  const arrow = document.getElementById("termsArrow");
+  const isOpen = content.classList.toggle("open");
+  arrow.classList.toggle("open", isOpen);
+  arrow.textContent = isOpen ? "▲" : "▼";
+};
 
 document.getElementById("acceptBtn").onclick = async () => {
   const ig = document.getElementById("igInput").value.trim();
